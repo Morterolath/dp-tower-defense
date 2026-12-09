@@ -1,5 +1,6 @@
 using ManagedCollectionsExtended;
 using System;
+using System.Net;
 using System.Net.Http;
 using Unity.Mathematics;
 using UnityEngine;
@@ -21,8 +22,6 @@ internal static class WebRequestHelper
             .GetAwaiter().GetResult();
 
         GameInitResponse response_obj = JsonUtility.FromJson<GameInitResponse>(response_json);
-
-        UnityEngine.Debug.Log($"init\n{JsonUtility.ToJson(response_obj)}");
 
         int2[] waypoints = new int2[response_obj.waypoints.Length];
         for (int i = 0; i < response_obj.waypoints.Length; i++)
@@ -50,9 +49,6 @@ internal static class WebRequestHelper
 
         string response_json = response.Content.ReadAsStringAsync()
             .GetAwaiter().GetResult();
-
-        GameStateResponse response_obj = JsonUtility.FromJson<GameStateResponse>(response_json);
-        UnityEngine.Debug.Log($"state\n{JsonUtility.ToJson(response_obj)}");
     }
     internal static void SetNextWave()
     {
@@ -61,15 +57,10 @@ internal static class WebRequestHelper
             null
         ).GetAwaiter().GetResult();
 
+        bool alreadyActiveWave = response.StatusCode == HttpStatusCode.Conflict;
 
-        string response_json = response.Content.ReadAsStringAsync()
-            .GetAwaiter().GetResult();
-
-        UnityEngine.Debug.Log(response_json);
-
-        response.EnsureSuccessStatusCode();
-        NextWaveResponse response_obj = JsonUtility.FromJson<NextWaveResponse>(response_json);
-        UnityEngine.Debug.Log($"next wave\n{JsonUtility.ToJson(response_obj)}");
+        if(!alreadyActiveWave)
+            response.EnsureSuccessStatusCode();
     }
     internal static void SetNextTick(float deltaTime, ManagedList<IEnemy> enemies_out, ManagedList<ITower> towers_out, out PlayerState playerState)
     {
@@ -92,8 +83,6 @@ internal static class WebRequestHelper
 
         TickResponse response_obj = JsonUtility.FromJson<TickResponse>(response_json);
         
-        UnityEngine.Debug.Log($"next tick\n{JsonUtility.ToJson(response_obj)}");
-
         for(int i = 0; i < response_obj.enemies.Length; i++)
         {
             EnemyJsonData enemyData_json = response_obj.enemies[i];
@@ -110,7 +99,8 @@ internal static class WebRequestHelper
 
             float2 towerPos = new float2((float)towerData_json.x, (float)towerData_json.y);
 
-            ITower tower = TowerFactory.CreateTower(EnumHelper.StrToEnum_Tower(towerData_json.type), towerPos);
+            ITower tower = TowerFactory.CreateTower(EnumHelper.StrToEnum_Tower(towerData_json.type), towerPos, towerData_json.id, towerData_json.upgrades,
+                EnumHelper.StrToEnum_Strategy(towerData_json.strategy));
             towers_out.Add(tower);
         }
 
@@ -138,7 +128,53 @@ internal static class WebRequestHelper
             httpContent
         ).GetAwaiter().GetResult();
 
-        response.EnsureSuccessStatusCode();
+        bool cantPlaceTower = response.StatusCode == HttpStatusCode.BadRequest;
+        bool notEnoughGold = response.StatusCode == HttpStatusCode.Conflict;
+
+        if (!cantPlaceTower & !notEnoughGold)
+            response.EnsureSuccessStatusCode();
+    }
+    internal static void SetUpgrade(string towerId, UpgradeType type)
+    {
+        UpgradeInput input = new UpgradeInput
+        {
+            upgradeType = EnumHelper.EnumToStr_Upgrade(type)
+        };
+
+        HttpContent httpContent = new StringContent(JsonUtility.ToJson(input), System.Text.Encoding.UTF8, "application/json");
+
+        HttpResponseMessage response = Client.PostAsync(
+            $"{BaseUrl}/api/towers/{towerId}/upgrade",
+            httpContent
+        ).GetAwaiter().GetResult();
+
+        bool unknowUp = response.StatusCode == HttpStatusCode.BadRequest;
+        bool unknowTowerId = response.StatusCode == HttpStatusCode.NotFound;
+        bool canNotBuild = response.StatusCode == HttpStatusCode.Conflict;
+
+        if(!unknowUp & !unknowTowerId & !canNotBuild)
+            response.EnsureSuccessStatusCode();
+    }
+    internal static void SetStrategy(string towerId, StrategyType type)
+    {
+        StrategyInput input = new StrategyInput
+        {
+            strategy = EnumHelper.EnumToStr_Strategy(type)
+        };
+
+        HttpContent httpContent = new StringContent(JsonUtility.ToJson(input), System.Text.Encoding.UTF8, "application/json");
+
+        HttpResponseMessage response = Client.PutAsync(
+            $"{BaseUrl}/api/towers/{towerId}/strategy",
+            httpContent
+        ).GetAwaiter().GetResult();
+
+        bool unknownStr = response.StatusCode == HttpStatusCode.BadRequest;
+        bool unknownTwerId = response.StatusCode == HttpStatusCode.NotFound;
+        bool gameOver = response.StatusCode == HttpStatusCode.Conflict;
+
+        if(!unknownStr & !unknownTwerId & !gameOver)
+            response.EnsureSuccessStatusCode();
     }
     [Serializable]
     class GameInitResponse
@@ -193,6 +229,16 @@ internal static class WebRequestHelper
         public string type;
         public double x;
         public double y;
+    }
+    [Serializable]
+    class UpgradeInput
+    {
+        public string upgradeType;
+    }
+    [Serializable]
+    class StrategyInput
+    {
+        public string strategy;
     }
     [Serializable]
     class WaypointJsonData

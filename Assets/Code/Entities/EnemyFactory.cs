@@ -8,6 +8,10 @@ internal static class EnemyFactory
         {
             case EnemyType.Goblin:
                 return new GoblinEnemy(health, position, RenderResourcesSingleton.GoblinMesh, RenderResourcesSingleton.GoblinMaterial);
+            case EnemyType.Armored:
+                return new ArmoredEnemy(health, position, RenderResourcesSingleton.ArcherTowerMesh, RenderResourcesSingleton.ArmoredMaterial);
+            case EnemyType.Boss:
+                return new BossEnemy(health, position, RenderResourcesSingleton.BossMesh, RenderResourcesSingleton.BossMaterial);
         }
 
         return null;

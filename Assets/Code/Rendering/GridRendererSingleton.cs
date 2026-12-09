@@ -5,16 +5,16 @@ using UnityEngine;
 internal static class GridRendererSingleton
 {
     static Mesh _mesh;
-    internal static void Init(float2 gridStartPos, float tileSize, int2 gridSize)
+    internal static void Init(FieldGrid grid)
     {
-        _mesh = CreateMesh(tileSize, gridSize);
+        _mesh = CreateMesh(grid.GetTileSize(), grid.GetGridSize());
     }
-    internal static void Render(Material material)
+    internal static void Render(FieldGrid grid, Material material)
     {
         RenderParams rp = new RenderParams(material);
         rp.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
-        Graphics.RenderMesh(in rp, _mesh, 0, Matrix4x4.identity);
+        Graphics.RenderMesh(in rp, _mesh, 0, Matrix4x4.TRS(grid.GetGridStartPos(), Quaternion.identity, Vector3.one));
     }
 
     static Mesh CreateMesh(float tileSize, int2 gridSize)

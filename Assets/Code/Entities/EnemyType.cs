@@ -1,4 +1,6 @@
 internal enum EnemyType : byte
 {
-    Goblin
+    Goblin,
+    Armored,
+    Boss
 }

@@ -7,7 +7,7 @@ internal static class EntityRenderer
     {
         Mesh mesh = renderable.GetMesh();
         Material mat = renderable.GetMaterial();
-        renderable.GetTRS(out float3 translation, out float scale, out quaternion rotation);
+        renderable.GetTRS(out float3 translation, out float3 scale, out quaternion rotation);
 
         translation.x = translation.x * gridTileSize + gridTileSize / 2;
         translation.y = translation.y * gridTileSize;

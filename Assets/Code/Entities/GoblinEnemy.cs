@@ -19,7 +19,7 @@ internal class GoblinEnemy : IEnemy
 
     public Mesh GetMesh() => _mesh;
 
-    public void GetTRS(out float3 translation, out float scale, out quaternion rotation)
+    public void GetTRS(out float3 translation, out float3 scale, out quaternion rotation)
     {
         translation = _position;
         scale = SCALE;

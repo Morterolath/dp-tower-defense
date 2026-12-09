@@ -1,10 +1,11 @@
 using GraphicsHelper;
 using ManagedCollectionsExtended;
+using System;
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using Unity.Collections;
 using Unity.Mathematics;
-using UnityEditor.PackageManager;
 using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.UI;
@@ -16,13 +17,36 @@ internal class GameManager : MonoBehaviour
     [SerializeField] Material _gridMat;
     [SerializeField] Mesh _goblinMesh;
     [SerializeField] Material _goblinMat;
+    [SerializeField] Mesh _armoredMesh;
+    [SerializeField] Material _armoredMat;
+    [SerializeField] Mesh _bossMesh;
+    [SerializeField] Material _bossMat;
     [SerializeField] Mesh _archerTowerMesh;
     [SerializeField] Material _archerTowerMat;
+    [SerializeField] Mesh _cannonTowerMesh;
+    [SerializeField] Material _cannonTowerMat;
+    [SerializeField] Mesh _iceTowerMesh;
+    [SerializeField] Material _iceTowerMat;
+    [SerializeField] Material _towerBuildVfxMat;
+    [SerializeField] Mesh _towerBuildVfxMesh;
+    [SerializeField] Material _roadMat;
+    [SerializeField] Mesh _roadMesh;
     [SerializeField] TMP_Text _text_baseHealth;
     [SerializeField] TMP_Text _text_gold;
     [SerializeField] TMP_Text _text_currentWave;
     [SerializeField] TMP_Text _text_gameOver;
+    [SerializeField] TMP_Text _text_victory;
     [SerializeField] Button _button_nextWave;
+    [SerializeField] Button _button_buildArcherTower;
+    [SerializeField] Button _button_buildCannonTower;
+    [SerializeField] Button _button_buildIceTower;
+    [SerializeField] Button _button_up_poison;
+    [SerializeField] Button _button_up_double;
+    [SerializeField] Button _button_up_range;
+    [SerializeField] Button _button_str_nearest;
+    [SerializeField] Button _button_str_lowest;
+    [SerializeField] Button _button_str_fastest;
+    [SerializeField] TMP_InputField _input_towerId;
     World _world;
     ManagedList<IEnemy> _enemyBuffer = new ManagedList<IEnemy>();
     ManagedList<ITower> _towerBuffer = new ManagedList<ITower>();
@@ -32,11 +56,11 @@ internal class GameManager : MonoBehaviour
     }
     private void Start()
     {
-        RenderResourcesSingleton.Init(_goblinMesh, _goblinMat, _archerTowerMesh, _archerTowerMat);
+        RenderResourcesSingleton.Init(_goblinMesh, _goblinMat, _armoredMesh, _armoredMat, _bossMesh, _bossMat, 
+            _archerTowerMesh, _archerTowerMat, _cannonTowerMesh, _cannonTowerMat, _iceTowerMesh, _iceTowerMat, _towerBuildVfxMesh, _towerBuildVfxMat, 
+            _roadMesh, _roadMat);
 
         InitializeGame();
-
-        WebRequestHelper.SetTower(new float2(4, 5), TowerType.Archer);
     }
     private void Update()
     {
@@ -52,15 +76,36 @@ internal class GameManager : MonoBehaviour
             GameUISingleton.DisableGameOverText();
         }
 
-        if (GameUISingleton.NextWaveButtonPressed() & playerState.GameState == GameState.Preperation)
+        if (playerState.GameState == GameState.Victory)
+        {
+            GameUISingleton.EnableVictoryText();
+            return;
+        }
+        else
+        {
+            GameUISingleton.DisableVictoryText();
+        }
+
+        if (GameUISingleton.NextWaveButtonPressed())
             WebRequestHelper.SetNextWave();
 
         _world.Update(_gridMat, _enemyBuffer.AsReadOnlySpan(), _towerBuffer.AsReadOnlySpan(), playerState);
+
+        if (PlayerControllerSingleton.GetSingleton().ShouldBuildTower(out int2 towerGridPositionToBuild, out TowerType towerType))
+            WebRequestHelper.SetTower(towerGridPositionToBuild, towerType);
+
+        if (PlayerControllerSingleton.GetSingleton().ShouldUpgradeTower(out string towerId, out UpgradeType upType))
+            WebRequestHelper.SetUpgrade(towerId, upType);
+
+        if (PlayerControllerSingleton.GetSingleton().ShouldSetTowerStrategy(out towerId, out StrategyType strType))
+            WebRequestHelper.SetStrategy(towerId, strType);
     }
 
     void InitializeGame()
     {
-        GameUISingleton.Init(_text_baseHealth, _text_gold, _text_currentWave, _text_gameOver, _button_nextWave);
+        GameUISingleton.Init(_text_baseHealth, _text_gold, _text_currentWave, _text_gameOver, _text_victory, _button_nextWave, _button_buildArcherTower,
+            _button_buildCannonTower, _button_buildIceTower,_button_up_poison, _button_up_double, _button_up_range, _button_str_nearest, _button_str_lowest,
+            _button_str_fastest, _input_towerId);
         WebRequestHelper.InitializeGame(out GameInitData gameInitData);
 
         _world = new World(gameInitData, _worldSize);
@@ -88,46 +133,6 @@ internal enum GameState : byte
 {
     WaveActive,
     Preperation,
-    GameOver
-}
-internal class World
-{
-    int2 _worldGridSize;
-    float _tileSize;
-    float2 _worldStartPos;
-    ManagedList<IEnemy> _enemyBuffer;
-    ManagedList<ITower> _towerBuffer;
-    internal World(GameInitData gameInitData, float2 worldMaxBounds)
-    {
-        _enemyBuffer = new ManagedList<IEnemy>();
-        _towerBuffer = new ManagedList<ITower>();
-
-        _worldGridSize = new int2(gameInitData.GridWidth, gameInitData.GridHeight);
-
-        float tileSize_x = worldMaxBounds.x / gameInitData.GridWidth;
-        float tileSize_y = worldMaxBounds.y / gameInitData.GridHeight;
-
-        _tileSize = math.min(tileSize_x, tileSize_y);
-        _worldStartPos = 0;
-
-        GridRendererSingleton.Init(_worldStartPos, _tileSize, _worldGridSize);
-        TextRendererSingleton.Init();
-    }
-    internal void Update(Material worldGridMaterial, ManagedList<IEnemy>.ReadOnlySpan enemyStateBuffer, ManagedList<ITower>.ReadOnlySpan towerStateBuffer,
-        PlayerState playerState)
-    {
-        CollectionHelper.CopyToList(enemyStateBuffer, _enemyBuffer);
-        CollectionHelper.CopyToList(towerStateBuffer, _towerBuffer);
-
-        TextRendererSingleton.DestroyMeshesFromLastFrame();
-
-        EnemyRenderer.Render(_enemyBuffer.AsReadOnlySpan(), _tileSize);
-        TowerRenderer.Render(_towerBuffer.AsReadOnlySpan(), _tileSize);
-
-        GridRendererSingleton.Render(worldGridMaterial);
-
-        GameUISingleton.UpdateCurrentWave(playerState.WaveNum);
-        GameUISingleton.UpdateGold(playerState.Gold);
-        GameUISingleton.UpdateBaseHealth(playerState.BaseHealth);
-    }
+    GameOver,
+    Victory
 }

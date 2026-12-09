@@ -1,4 +1,5 @@
 using ManagedCollectionsExtended;
+using System.Collections.Generic;
 
 internal static class CollectionHelper
 {
@@ -9,5 +10,12 @@ internal static class CollectionHelper
 
         for (int i = 0; i < from.Length; i++)
             to_span[i] = from[i];
+    }
+    internal static void CopyToSet<T>(ManagedList<T>.ReadOnlySpan from, HashSet<T> to)
+    {
+        to.Clear();
+
+        for (int i = 0; i < from.Length; i++)
+            to.Add(from[i]);
     }
 }

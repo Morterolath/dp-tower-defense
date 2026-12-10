@@ -5,14 +5,15 @@ using System.Net.Http;
 using Unity.Mathematics;
 using UnityEngine;
 
+//Handles web requests reading/writing game state
 internal static class WebRequestHelper
 {
     static readonly HttpClient Client = new HttpClient();
-    const string BaseUrl = "http://localhost:8080";
+    const string BASE_URL = "http://localhost:8080";
     internal static void InitializeGame(out GameInitData gameInitData)
     {
         HttpResponseMessage response = Client.PostAsync(
-            $"{BaseUrl}/api/game/init",
+            $"{BASE_URL}/api/game/init",
             null
         ).GetAwaiter().GetResult();
 
@@ -42,7 +43,7 @@ internal static class WebRequestHelper
     internal static void GetGameState()
     {
         HttpResponseMessage response = Client.GetAsync(
-            $"{BaseUrl}/api/game/state"
+            $"{BASE_URL}/api/game/state"
         ).GetAwaiter().GetResult();
 
         response.EnsureSuccessStatusCode();
@@ -53,7 +54,7 @@ internal static class WebRequestHelper
     internal static void SetNextWave()
     {
         HttpResponseMessage response = Client.PostAsync(
-            $"{BaseUrl}/api/waves/next",
+            $"{BASE_URL}/api/waves/next",
             null
         ).GetAwaiter().GetResult();
 
@@ -72,7 +73,7 @@ internal static class WebRequestHelper
         HttpContent httpContent = new StringContent(JsonUtility.ToJson(input), System.Text.Encoding.UTF8, "application/json");
 
         HttpResponseMessage response = Client.PostAsync(
-            $"{BaseUrl}/api/game/tick",
+            $"{BASE_URL}/api/game/tick",
             httpContent
         ).GetAwaiter().GetResult();
 
@@ -124,7 +125,7 @@ internal static class WebRequestHelper
         HttpContent httpContent = new StringContent(JsonUtility.ToJson(input), System.Text.Encoding.UTF8, "application/json");
 
         HttpResponseMessage response = Client.PostAsync(
-            $"{BaseUrl}/api/towers",
+            $"{BASE_URL}/api/towers",
             httpContent
         ).GetAwaiter().GetResult();
 
@@ -144,7 +145,7 @@ internal static class WebRequestHelper
         HttpContent httpContent = new StringContent(JsonUtility.ToJson(input), System.Text.Encoding.UTF8, "application/json");
 
         HttpResponseMessage response = Client.PostAsync(
-            $"{BaseUrl}/api/towers/{towerId}/upgrade",
+            $"{BASE_URL}/api/towers/{towerId}/upgrade",
             httpContent
         ).GetAwaiter().GetResult();
 
@@ -165,7 +166,7 @@ internal static class WebRequestHelper
         HttpContent httpContent = new StringContent(JsonUtility.ToJson(input), System.Text.Encoding.UTF8, "application/json");
 
         HttpResponseMessage response = Client.PutAsync(
-            $"{BaseUrl}/api/towers/{towerId}/strategy",
+            $"{BASE_URL}/api/towers/{towerId}/strategy",
             httpContent
         ).GetAwaiter().GetResult();
 

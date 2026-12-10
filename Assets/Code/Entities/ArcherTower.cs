@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Unity.Mathematics;
 using UnityEngine;
 
+//Class representing ArcherTower entities. Has all sorts of related data for rendering and interactions with the backend
 internal class ArcherTower : ITower
 {
     const float SCALE = 0.75f;

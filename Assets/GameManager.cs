@@ -56,6 +56,8 @@ internal class GameManager : MonoBehaviour
     private void Awake()
     {
         GraphicsHelperTryInitializeProcedure.Run();
+        QualitySettings.vSyncCount = 1;
+        Application.targetFrameRate = 165;
     }
     private void Start()
     {

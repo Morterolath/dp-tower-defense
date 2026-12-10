@@ -7,11 +7,13 @@ internal class World
     FieldGrid _grid;
     ManagedList<IEnemy> _enemyBuffer;
     ManagedList<ITower> _towerBuffer;
+    ManagedList<IProjectile> _projBuffer;
     ManagedList<Road> _roads;
     internal World(GameInitData gameInitData, float2 worldMaxBounds)
     {
         _enemyBuffer = new ManagedList<IEnemy>();
         _towerBuffer = new ManagedList<ITower>();
+        _projBuffer = new ManagedList<IProjectile>();
         _roads = new ManagedList<Road>();
 
         int2 worldGridSize = new int2(gameInitData.GridWidth, gameInitData.GridHeight);
@@ -33,10 +35,11 @@ internal class World
         TextRendererSingleton.Init();
     }
     internal void Update(Material worldGridMaterial, ManagedList<IEnemy>.ReadOnlySpan enemyStateBuffer, ManagedList<ITower>.ReadOnlySpan towerStateBuffer,
-        PlayerState playerState)
+        ManagedList<IProjectile>.ReadOnlySpan projectileStateBuffer, PlayerState playerState)
     {
         CollectionHelper.CopyToList(enemyStateBuffer, _enemyBuffer);
         CollectionHelper.CopyToList(towerStateBuffer, _towerBuffer);
+        CollectionHelper.CopyToList(projectileStateBuffer, _projBuffer);
 
         SubmitTowersToGridWriter.Run(towerStateBuffer);
         GridWriterSingleton.GetSingleton().WriteToGridAndReset(_grid);
@@ -47,6 +50,7 @@ internal class World
 
         EnemyRenderer.Render(_enemyBuffer.AsReadOnlySpan(), _grid.GetTileSize());
         TowerRenderer.Render(_towerBuffer.AsReadOnlySpan(), _grid.GetTileSize());
+        ProjectileRenderer.Render(_projBuffer.AsReadOnlySpan(), _grid.GetTileSize());
         RoadRenderer.Render(_roads.AsReadOnlySpan(), _grid.GetTileSize());
         PlayerControlRenderer.Render(_grid.GetTileSize());
 

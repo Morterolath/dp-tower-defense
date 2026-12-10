@@ -41,6 +41,13 @@ internal static class EnumHelper
         }
         return default;
     }
+    internal static ProjectileType StrToEnum_Projectile(string str)
+    {
+        switch (str)
+        {
+        }
+        return default;
+    }
     internal static string EnumToStr_Tower(TowerType tower)
     {
         switch (tower)

@@ -2651,6 +2651,8 @@ MonoBehaviour:
   _towerBuildVfxMesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
   _roadMat: {fileID: 2100000, guid: a7bfce19af84e294eb8945385b8c6d7e, type: 2}
   _roadMesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  _projMat: {fileID: 2100000, guid: 09a06b1fae7a148438b91002aaaac7e4, type: 2}
+  _projMesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
   _text_baseHealth: {fileID: 1096042011}
   _text_gold: {fileID: 972156523}
   _text_currentWave: {fileID: 55424038}

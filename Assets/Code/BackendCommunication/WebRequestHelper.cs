@@ -63,10 +63,12 @@ internal static class WebRequestHelper
         if(!alreadyActiveWave)
             response.EnsureSuccessStatusCode();
     }
-    internal static void SetNextTick(float deltaTime, ManagedList<IEnemy> enemies_out, ManagedList<ITower> towers_out, out PlayerState playerState)
+    internal static void SetNextTick(float deltaTime, ManagedList<IEnemy> enemies_out, ManagedList<ITower> towers_out, ManagedList<IProjectile> projectiles_out,
+        out PlayerState playerState)
     {
         enemies_out.Clear();
         towers_out.Clear();
+        projectiles_out.Clear();
 
         TickInput input = new TickInput { deltaTime = deltaTime };
 
@@ -103,6 +105,16 @@ internal static class WebRequestHelper
             ITower tower = TowerFactory.CreateTower(EnumHelper.StrToEnum_Tower(towerData_json.type), towerPos, towerData_json.id, towerData_json.upgrades,
                 EnumHelper.StrToEnum_Strategy(towerData_json.strategy));
             towers_out.Add(tower);
+        }
+
+        for(int i = 0; i < response_obj.projectiles.Length; i++)
+        {
+            ProjectileJsonData projData_json = response_obj.projectiles[i];
+
+            float2 projPos = new float2((float)projData_json.x, (float)projData_json.y);
+
+            IProjectile proj = ProjectileFactory.CreateProjectile(EnumHelper.StrToEnum_Projectile(projData_json.projectileType), projPos);
+            projectiles_out.Add(proj);
         }
 
         playerState = new PlayerState
@@ -214,6 +226,7 @@ internal static class WebRequestHelper
     {
         public TowerJsonData[] towers;
         public EnemyJsonData[] enemies;
+        public ProjectileJsonData[] projectiles;
         public int gold;
         public int baseHealth;
         public int waveNumber;
@@ -240,6 +253,13 @@ internal static class WebRequestHelper
     class StrategyInput
     {
         public string strategy;
+    }
+    [Serializable]
+    class ProjectileJsonData
+    {
+        public string projectileType;
+        public double x;
+        public double y;
     }
     [Serializable]
     class WaypointJsonData

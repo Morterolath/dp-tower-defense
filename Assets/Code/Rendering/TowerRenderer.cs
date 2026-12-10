@@ -11,3 +11,14 @@ internal static class TowerRenderer
         }
     }
 }
+
+internal static class ProjectileRenderer
+{
+    internal static void Render(ManagedList<IProjectile>.ReadOnlySpan projectiles, float gridTileSize)
+    {
+        for (int i = 0; i < projectiles.Length; i++)
+        {
+            EntityRenderer.Render(projectiles[i], gridTileSize);
+        }
+    }
+}

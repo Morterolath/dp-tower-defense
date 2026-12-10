@@ -31,6 +31,8 @@ internal class GameManager : MonoBehaviour
     [SerializeField] Mesh _towerBuildVfxMesh;
     [SerializeField] Material _roadMat;
     [SerializeField] Mesh _roadMesh;
+    [SerializeField] Material _projMat;
+    [SerializeField] Mesh _projMesh;
     [SerializeField] TMP_Text _text_baseHealth;
     [SerializeField] TMP_Text _text_gold;
     [SerializeField] TMP_Text _text_currentWave;
@@ -50,6 +52,7 @@ internal class GameManager : MonoBehaviour
     World _world;
     ManagedList<IEnemy> _enemyBuffer = new ManagedList<IEnemy>();
     ManagedList<ITower> _towerBuffer = new ManagedList<ITower>();
+    ManagedList<IProjectile> _projBuffer = new ManagedList<IProjectile>();
     private void Awake()
     {
         GraphicsHelperTryInitializeProcedure.Run();
@@ -58,13 +61,13 @@ internal class GameManager : MonoBehaviour
     {
         RenderResourcesSingleton.Init(_goblinMesh, _goblinMat, _armoredMesh, _armoredMat, _bossMesh, _bossMat, 
             _archerTowerMesh, _archerTowerMat, _cannonTowerMesh, _cannonTowerMat, _iceTowerMesh, _iceTowerMat, _towerBuildVfxMesh, _towerBuildVfxMat, 
-            _roadMesh, _roadMat);
+            _roadMesh, _roadMat, _projMesh, _projMat);
 
         InitializeGame();
     }
     private void Update()
     {
-        WebRequestHelper.SetNextTick(Time.deltaTime, _enemyBuffer, _towerBuffer, out PlayerState playerState);
+        WebRequestHelper.SetNextTick(Time.deltaTime, _enemyBuffer, _towerBuffer, _projBuffer, out PlayerState playerState);
 
         if (playerState.GameState == GameState.GameOver)
         {
@@ -89,7 +92,7 @@ internal class GameManager : MonoBehaviour
         if (GameUISingleton.NextWaveButtonPressed())
             WebRequestHelper.SetNextWave();
 
-        _world.Update(_gridMat, _enemyBuffer.AsReadOnlySpan(), _towerBuffer.AsReadOnlySpan(), playerState);
+        _world.Update(_gridMat, _enemyBuffer.AsReadOnlySpan(), _towerBuffer.AsReadOnlySpan(), _projBuffer.AsReadOnlySpan(), playerState);
 
         if (PlayerControllerSingleton.GetSingleton().ShouldBuildTower(out int2 towerGridPositionToBuild, out TowerType towerType))
             WebRequestHelper.SetTower(towerGridPositionToBuild, towerType);

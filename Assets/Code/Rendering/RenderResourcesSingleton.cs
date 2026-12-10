@@ -18,6 +18,8 @@ internal static class RenderResourcesSingleton
     internal static Material TowerPlacementVfxMaterial;
     internal static Mesh RoadMesh;
     internal static Material RoadMaterial;
+    internal static Mesh ProjMesh;
+    internal static Material ProjMaterial;
     internal static void Init(
         Mesh goblinMesh, 
         Material goblinMaterial, 
@@ -34,7 +36,9 @@ internal static class RenderResourcesSingleton
         Mesh towerPlacementVfxMesh, 
         Material towerPlacementVfxMaterial,
         Mesh roadMesh, 
-        Material roadMaterial)
+        Material roadMaterial,
+        Mesh projMesh, 
+        Material projMaterial)
     {
         GoblinMesh = goblinMesh;
         GoblinMaterial = goblinMaterial;
@@ -52,5 +56,7 @@ internal static class RenderResourcesSingleton
         TowerPlacementVfxMaterial = towerPlacementVfxMaterial;
         RoadMesh = roadMesh;
         RoadMaterial = roadMaterial;
+        ProjMesh = projMesh;
+        ProjMaterial = projMaterial;
     }
 }

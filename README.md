@@ -1,4 +1,4 @@
-Front-End implementation of the tower defense game made for Design Patterns course
+Front-End implementation of the tower defense game made for Design Patterns course. Made by Ayberk Çakar.
 
 ## RUNNING THE APPLICATION
 
